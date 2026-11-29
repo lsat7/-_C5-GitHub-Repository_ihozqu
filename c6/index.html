@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="粘贴一句话目标，AI 直接给出交付物清单、执行路线、风险对策与 AAR 复盘模板。" />
+  <title>一页纸挑战拆解器 · AI 把目标变成可执行的计划</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◇</span>
+        <span class="brand-name">一页纸挑战拆解器</span>
+      </div>
+      <div class="topbar-tags">
+        <span class="tag tag-green">无需登录</span>
+        <span class="tag">免费额度可用</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">GOAL → PLAN → REVIEW</p>
+        <h1>把一句模糊的目标，<br /><span>拆成今天就能开工的计划。</span></h1>
+        <p class="hero-desc">输入你想做的事，AI 一次性输出交付物清单、分阶段路线、风险对策和 AAR 复盘模板。复制或下载即可用。</p>
+      </section>
+
+      <section class="workspace" aria-label="拆解工作台">
+        <div class="card input-card">
+          <div class="card-head">
+            <div>
+              <h2>1 · 描述你的目标</h2>
+              <p class="card-sub">一句话也行，啰嗦一点也行。越具体，拆得越准。</p>
+            </div>
+            <span class="step-badge">INPUT</span>
+          </div>
+
+          <label class="field-label" for="goal">目标 / 挑战描述</label>
+          <textarea id="goal" rows="5" maxlength="2000" placeholder="例如：用两周时间做一个 AI 简历优化工具，支持上传 PDF、给出修改建议，并且能部署上线给别人用。"></textarea>
+          <div class="field-meta">
+            <span id="charCount">0 / 2000</span>
+            <button type="button" id="loadSample" class="link-btn">填入示例</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="category">目标类型</label>
+              <select id="category">
+                <option value="通用项目">通用项目</option>
+                <option value="Web 产品">Web 产品</option>
+                <option value="开源项目">开源项目</option>
+                <option value="学习计划">学习计划</option>
+                <option value="内容创作">内容创作</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="deadline">期望完成时间（可选）</label>
+              <input type="text" id="deadline" placeholder="例如：两周内 / 12 月底" maxlength="40" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="generateBtn" class="primary-btn">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-text">AI 拆解</span>
+            </button>
+            <button type="button" id="clearBtn" class="ghost-btn">清空</button>
+          </div>
+          <p class="hint" id="quotaHint">免费模式由公共 AI 接口提供，约 5–15 秒返回；同一网络 45 秒内只请求一次。追求稳定可展开下方「高级设置」填入自己的 Key。</p>
+
+          <details class="settings" id="settingsBox">
+            <summary>高级设置（可选 · 自备 API Key）</summary>
+            <div class="settings-body">
+              <label class="field-label" for="apiBase">OpenAI 兼容接口地址</label>
+              <input type="url" id="apiBase" placeholder="https://text.pollinations.ai/openai" />
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="apiModel">模型名</label>
+                  <input type="text" id="apiModel" placeholder="留空则使用接口默认模型" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="apiKey">API Key（可选）</label>
+                  <input type="password" id="apiKey" autocomplete="off" placeholder="留空即使用免费接口" />
+                </div>
+              </div>
+              <p class="hint">Key 只保存在你当前浏览器，不会写入源码、不会上传到本站服务器。请求会直接发往你填写的接口地址。</p>
+              <button type="button" id="saveSettings" class="ghost-btn small">保存设置</button>
+              <span id="settingsSaved" class="saved-note" role="status"></span>
+            </div>
+          </details>
+        </div>
+
+        <div class="card output-card">
+          <div class="card-head">
+            <div>
+              <h2>2 · 你的执行蓝图</h2>
+              <p class="card-sub">生成后可继续追问，AI 会在原稿基础上修订。</p>
+            </div>
+            <span class="step-badge step-badge-alt">OUTPUT</span>
+          </div>
+
+          <div id="statusArea" class="status-area" role="status" aria-live="polite">
+            <div class="empty-state">
+              <div class="empty-icon" aria-hidden="true">◇</div>
+              <p>还没有蓝图</p>
+              <span>左边写下目标，点「AI 拆解」试试。</span>
+            </div>
+          </div>
+
+          <div id="resultArea" class="result-area" hidden>
+            <div id="report" class="report"></div>
+            <div class="result-actions">
+              <button type="button" id="copyBtn" class="ghost-btn small">复制 Markdown</button>
+              <button type="button" id="downloadBtn" class="ghost-btn small">下载 .md</button>
+              <button type="button" id="regenerateBtn" class="ghost-btn small">重新生成</button>
+            </div>
+            <div class="followup">
+              <label class="field-label" for="followupInput">继续追问</label>
+              <div class="followup-row">
+                <input type="text" id="followupInput" maxlength="300" placeholder="例如：把第一阶段再拆细一点，加上每天做什么" />
+                <button type="button" id="followupBtn" class="primary-btn small">修订</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>一页纸挑战拆解器 · 输入目标，输出可执行计划</span>
+      <span>AI 结果仅供参考，重要决策请自行核对。</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
