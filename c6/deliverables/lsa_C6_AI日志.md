@@ -67,6 +67,6 @@
 ## 六、可追溯材料
 
 - 源码：`c6/app.js` 中的 `SYSTEM_PROMPT`、`buildUserPrompt()`、`callAI()`
-- 提交：32e2ecb → 9363768 → d33df8d
+- 提交：32e2ecb → 9363768 → d33df8d → 528204a → 0f8d33c
 - 验证截图：`01-initial.png`、`02-result.png`、`03-mobile.png`、`04-fixed.png`（本地测试目录）
 - 视频：`lsa_C6_demo.mp4`（34.88 秒，真实线上录制）
