@@ -165,6 +165,12 @@ python challenge_audit.py examples/demo-bad --no-timestamp
 
 ---
 
+## C6 衍生 Web App
+
+本仓库的 C6 子项目位于 [`c6/`](./c6/)——「一页纸挑战拆解器」：输入一句话目标，AI 输出交付物清单、执行路线、风险对策与 AAR 复盘模板。线上地址：https://challenge-decomposer.app.workbuddy.host/?sharecode=AEXLQUPV4B 。源码与说明见 [`c6/README.md`](./c6/README.md)。
+
+---
+
 ## License
 
 MIT © 2026 lsa。详见 [LICENSE](./LICENSE)。
